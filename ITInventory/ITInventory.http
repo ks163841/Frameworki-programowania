@@ -1,0 +1,32 @@
+@ITInventory_HostAddress = http://localhost:5103
+
+### Pobierz listę sprzętu
+GET {{ITInventory_HostAddress}}/api/equipment
+Accept: application/json
+
+### Dodaj nowy sprzęt
+POST {{ITInventory_HostAddress}}/api/equipment
+Content-Type: application/json
+
+{
+  "name": "Dell Latitude 5540",
+  "serialNumber": "SN-DEL-998877",
+  "category": "Laptop",
+  "purchaseDate": "2026-01-15T00:00:00"
+}
+
+### Pobierz listę wypożyczeń
+GET {{ITInventory_HostAddress}}/api/loans
+Accept: application/json
+
+### Dodaj wypożyczenie
+POST {{ITInventory_HostAddress}}/api/loans
+Content-Type: application/json
+
+{
+  "borrowerName": "Jan Kowalski",
+  "borrowDate": "2026-12-11T08:30:00",
+  "returnDate": null,
+  "isReturned": false,
+  "equipmentId": 1
+}
