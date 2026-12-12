@@ -1,0 +1,38 @@
+<EditForm Model="Model" OnValidSubmit="OnSubmit" novalidate>
+    <DataAnnotationsValidator />
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="name">Nazwa</label>
+            <InputText id="name" class="form-control" @bind-Value="Model.Name" />
+            <ValidationMessage For="() => Model.Name" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="serial">Numer seryjny</label>
+            <InputText id="serial" class="form-control" @bind-Value="Model.SerialNumber" />
+            <ValidationMessage For="() => Model.SerialNumber" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="category">Kategoria</label>
+            <InputText id="category" class="form-control" @bind-Value="Model.Category" />
+            <ValidationMessage For="() => Model.Category" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="date">Data zakupu</label>
+            <InputDate id="date" class="form-control" @bind-Value="Model.PurchaseDate" />
+            <ValidationMessage For="() => Model.PurchaseDate" />
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex flex-column flex-sm-row gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@Saving">Zapisz</button>
+        <a href="@CancelHref" class="btn btn-outline-secondary">Anuluj</a>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public Equipment Model { get; set; } = new();
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public string CancelHref { get; set; } = "sprzet";
+}

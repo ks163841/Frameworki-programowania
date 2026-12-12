@@ -1,0 +1,55 @@
+@page "/sprzet/{Id:int}/edytuj"
+@inject ApiService Api
+@inject NavigationManager Nav
+
+<PageTitle>Edycja sprzętu</PageTitle>
+<h1 class="mb-3">Edycja sprzętu</h1>
+
+@if (_loadError is not null)
+{
+	<ErrorAlert Message="@_loadError" OnRetry="Load" />
+}
+else if (_model is null)
+{
+	<LoadingSpinner />
+}
+else
+{
+	@if (_error is not null)
+	{
+		<div class="alert alert-danger">@_error</div>
+	}
+	<div class="card"><div class="card-body">
+		<EquipmentForm Model="_model" Saving="_saving" OnSubmit="Save" CancelHref="@($"sprzet/{Id}")" />
+	</div></div>
+}
+
+@code {
+	[Parameter] public int Id { get; set; }
+	private Equipment? _model;
+	private bool _saving;
+	private string? _error, _loadError;
+
+	protected override Task OnParametersSetAsync() => Load();
+
+	private async Task Load()
+	{
+		_loadError = null;
+		_model = null;
+		try { _model = await Api.GetEquipmentAsync(Id); }
+		catch (ApiException ex) { _loadError = ex.Message; }
+	}
+
+	private async Task Save()
+	{
+		_saving = true;
+		_error = null;
+		try
+		{
+			await Api.UpdateEquipmentAsync(_model!);
+			Nav.NavigateTo($"sprzet/{Id}");
+		}
+		catch (ApiException ex) { _error = ex.Message; }
+		_saving = false;
+	}
+}

@@ -1,0 +1,63 @@
+@page "/sprzet"
+@inject ApiService Api
+
+<PageTitle>Sprzęt</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+	<h1 class="mb-0">Sprzęt</h1>
+	<a class="btn btn-primary" href="sprzet/nowy">Dodaj sprzęt</a>
+</div>
+
+@if (_actionError is not null)
+{
+	<div class="alert alert-danger">@_actionError</div>
+}
+
+@if (_error is not null)
+{
+	<ErrorAlert Message="@_error" OnRetry="Load" />
+}
+else if (_items is null)
+{
+	<LoadingSpinner />
+}
+else if (_items.Count == 0)
+{
+	<div class="alert alert-info">Brak sprzętu.</div>
+}
+else
+{
+	<div class="row g-3">
+		@foreach (var item in _items)
+		{
+			<div class="col-12 col-sm-6 col-lg-4" @key="item.Id">
+				<EquipmentCard Item="item" OnDelete="Delete" />
+			</div>
+		}
+	</div>
+}
+
+@code {
+	private List<Equipment>? _items;
+	private string? _error, _actionError;
+
+	protected override Task OnInitializedAsync() => Load();
+
+	private async Task Load()
+	{
+		_error = null;
+		try { _items = await Api.GetEquipmentsAsync(); }
+		catch (ApiException ex) { _error = ex.Message; }
+	}
+
+	private async Task Delete(Equipment item)
+	{
+		_actionError = null;
+		try
+		{
+			await Api.DeleteEquipmentAsync(item.Id);
+			_items!.Remove(item);
+		}
+		catch (ApiException ex) { _actionError = ex.Message; }
+	}
+}

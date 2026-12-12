@@ -1,0 +1,33 @@
+@page "/sprzet/nowy"
+@inject ApiService Api
+@inject NavigationManager Nav
+
+<PageTitle>Nowy sprzęt</PageTitle>
+<h1 class="mb-3">Nowy sprzęt</h1>
+
+@if (_error is not null)
+{
+	<div class="alert alert-danger">@_error</div>
+}
+<div class="card"><div class="card-body">
+	<EquipmentForm Model="_model" Saving="_saving" OnSubmit="Save" />
+</div></div>
+
+@code {
+	private readonly Equipment _model = new();
+	private bool _saving;
+	private string? _error;
+
+	private async Task Save()
+	{
+		_saving = true;
+		_error = null;
+		try
+		{
+			var created = await Api.CreateEquipmentAsync(_model);
+			Nav.NavigateTo($"sprzet/{created.Id}");
+		}
+		catch (ApiException ex) { _error = ex.Message; }
+		_saving = false;
+	}
+}

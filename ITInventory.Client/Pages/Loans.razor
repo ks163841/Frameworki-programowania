@@ -1,0 +1,140 @@
+@page "/wypozyczenia"
+@inject ApiService Api
+
+<PageTitle>Wypożyczenia</PageTitle>
+<h1 class="mb-3">Wypożyczenia</h1>
+
+@if (_error is not null)
+{
+	<ErrorAlert Message="@_error" OnRetry="Load" />
+}
+else if (_loans is null || _equipments is null)
+{
+	<LoadingSpinner />
+}
+else
+{
+	<div class="card mb-4"><div class="card-body">
+		<h2 class="h5">Nowe wypożyczenie</h2>
+		@if (_formError is not null) { <div class="alert alert-danger">@_formError</div> }
+		<EditForm Model="_newLoan" OnValidSubmit="Add" novalidate>
+			<DataAnnotationsValidator />
+			<div class="row g-3">
+				<div class="col-12 col-md-5">
+					<label class="form-label" for="eq">Sprzęt</label>
+					<InputSelect id="eq" class="form-select" @bind-Value="_newLoan.EquipmentId">
+						<option value="0">-- wybierz --</option>
+						@foreach (var e in _equipments)
+						{
+							<option value="@e.Id">@e.Name (@e.SerialNumber)</option>
+						}
+					</InputSelect>
+					<ValidationMessage For="() => _newLoan.EquipmentId" />
+				</div>
+				<div class="col-12 col-md-5">
+					<label class="form-label" for="who">Imię i nazwisko</label>
+					<InputText id="who" class="form-control" @bind-Value="_newLoan.BorrowerName" />
+					<ValidationMessage For="() => _newLoan.BorrowerName" />
+				</div>
+				<div class="col-12 col-md-2 d-flex align-items-end">
+					<button class="btn btn-primary w-100" type="submit" disabled="@_saving">Wypożycz</button>
+				</div>
+			</div>
+		</EditForm>
+	</div></div>
+
+	@if (_actionError is not null) { <div class="alert alert-danger">@_actionError</div> }
+
+	@if (_loans.Count == 0)
+	{
+		<div class="alert alert-info">Brak wypożyczeń.</div>
+	}
+	else
+	{
+		<div class="table-responsive">
+			<table class="table table-striped align-middle">
+				<thead><tr><th>Sprzęt</th><th>Wypożyczający</th><th>Od</th><th>Status</th><th></th></tr></thead>
+				<tbody>
+				@foreach (var l in _loans.OrderByDescending(l => l.BorrowDate))
+				{
+					<tr @key="l.Id">
+						<td><a href="sprzet/@l.EquipmentId">@EquipmentName(l.EquipmentId)</a></td>
+						<td>@l.BorrowerName</td>
+						<td>@l.BorrowDate.ToString("dd.MM.yyyy")</td>
+						<td>@(l.IsReturned ? $"Zwrócono {l.ReturnDate:dd.MM.yyyy}" : "Wypożyczony")</td>
+						<td class="text-end text-nowrap">
+							@if (!l.IsReturned)
+							{
+								<button class="btn btn-sm btn-outline-primary" @onclick="() => Return(l)">Zwróć</button>
+							}
+							<button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(l)">Usuń</button>
+						</td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+@code {
+	private List<Loan>? _loans;
+	private List<Equipment>? _equipments;
+	private readonly Loan _newLoan = new();
+	private string? _error, _formError, _actionError;
+	private bool _saving;
+
+	private string EquipmentName(int id) => _equipments!.FirstOrDefault(e => e.Id == id)?.Name ?? $"#{id}";
+
+	protected override Task OnInitializedAsync() => Load();
+
+	private async Task Load()
+	{
+		_error = null;
+		try
+		{
+			_equipments = await Api.GetEquipmentsAsync();
+			_loans = await Api.GetLoansAsync();
+		}
+		catch (ApiException ex) { _error = ex.Message; }
+	}
+
+	private async Task Add()
+	{
+		_saving = true;
+		_formError = null;
+		try
+		{
+			_newLoan.BorrowDate = DateTime.Now;
+			_loans!.Add(await Api.CreateLoanAsync(_newLoan));
+			_newLoan.BorrowerName = "";
+			_newLoan.EquipmentId = 0;
+		}
+		catch (ApiException ex) { _formError = ex.Message; }
+		_saving = false;
+	}
+
+	private async Task Return(Loan l)
+	{
+		_actionError = null;
+		var updated = new Loan { Id = l.Id, BorrowerName = l.BorrowerName, BorrowDate = l.BorrowDate, EquipmentId = l.EquipmentId, IsReturned = true, ReturnDate = DateTime.Now };
+		try
+		{
+			await Api.UpdateLoanAsync(updated);
+			l.IsReturned = true;
+			l.ReturnDate = updated.ReturnDate;
+		}
+		catch (ApiException ex) { _actionError = ex.Message; }
+	}
+
+	private async Task Delete(Loan l)
+	{
+		_actionError = null;
+		try
+		{
+			await Api.DeleteLoanAsync(l.Id);
+			_loans!.Remove(l);
+		}
+		catch (ApiException ex) { _actionError = ex.Message; }
+	}
+}

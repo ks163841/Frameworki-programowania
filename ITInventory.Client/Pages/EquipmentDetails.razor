@@ -1,0 +1,66 @@
+@page "/sprzet/{Id:int}"
+@inject ApiService Api
+@inject NavigationManager Nav
+
+<PageTitle>Szczegóły sprzętu</PageTitle>
+
+@if (_error is not null)
+{
+	<ErrorAlert Message="@_error" OnRetry="Load" />
+	<a href="sprzet">&larr; Wróć do listy</a>
+}
+else if (_item is null)
+{
+	<LoadingSpinner />
+}
+else
+{
+	<a href="sprzet">&larr; Wróć do listy</a>
+	<h1 class="mt-2">@_item.Name</h1>
+
+	@if (_actionError is not null)
+	{
+		<div class="alert alert-danger">@_actionError</div>
+	}
+
+	<div class="card">
+		<div class="card-body">
+			<dl class="row mb-0">
+				<dt class="col-sm-4">Kategoria</dt><dd class="col-sm-8">@_item.Category</dd>
+				<dt class="col-sm-4">Numer seryjny</dt><dd class="col-sm-8">@_item.SerialNumber</dd>
+				<dt class="col-sm-4">Data zakupu</dt><dd class="col-sm-8">@_item.PurchaseDate?.ToString("dd.MM.yyyy")</dd>
+			</dl>
+		</div>
+		<div class="card-footer d-flex flex-wrap gap-2">
+			<a class="btn btn-primary" href="sprzet/@Id/edytuj">Edytuj</a>
+			<button class="btn btn-outline-danger" @onclick="Delete">Usuń</button>
+		</div>
+	</div>
+}
+
+@code {
+	[Parameter] public int Id { get; set; }
+	private Equipment? _item;
+	private string? _error, _actionError;
+
+	protected override Task OnParametersSetAsync() => Load();
+
+	private async Task Load()
+	{
+		_error = null;
+		_item = null;
+		try { _item = await Api.GetEquipmentAsync(Id); }
+		catch (ApiException ex) { _error = ex.Message; }
+	}
+
+	private async Task Delete()
+	{
+		_actionError = null;
+		try
+		{
+			await Api.DeleteEquipmentAsync(Id);
+			Nav.NavigateTo("sprzet");
+		}
+		catch (ApiException ex) { _actionError = ex.Message; }
+	}
+}

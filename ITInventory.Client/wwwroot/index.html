@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>IT Inventory</title>
+	<base href="/" />
+	<link rel="preload" id="webassembly" />
+	<link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css" />
+	<link rel="stylesheet" href="css/app.css" />
+	<script type="importmap"></script>
+</head>
+
+<body>
+	<div id="app">
+		<div class="d-flex justify-content-center align-items-center vh-100">
+			<div class="spinner-border text-primary" role="status"></div>
+			<span class="ms-3">Ładowanie aplikacji...</span>
+		</div>
+	</div>
+
+	<div id="blazor-error-ui">
+		Wystąpił nieoczekiwany błąd.
+		<a href="." class="reload">Odśwież</a>
+		<span class="dismiss">X</span>
+	</div>
+	<script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

@@ -66,3 +66,31 @@ Content-Type: application/json
   "loans": []
 }
 ```
+
+---
+
+## Interfejs użytkownika (ITInventory.Client)
+
+Aplikacja Blazor WebAssembly z Bootstrapem 5, komunikuje się z API z powyższych endpointów. Adres API ustawia się w `ITInventory.Client/wwwroot/appsettings.json`.
+
+### Uruchomienie
+
+W Visual Studio ustaw wiele projektów startowych (`ITInventory` i `ITInventory.Client`) i uruchom (F5) albo w dwóch terminalach:
+```bash
+dotnet run --project ITInventory --launch-profile https
+dotnet run --project ITInventory.Client --launch-profile https
+```
+Interfejs jest dostępny pod `https://localhost:7112`.
+
+### Strony
+
+| Adres | Opis |
+|-------|------|
+| `/` | Strona startowa z linkami do sekcji aplikacji. |
+| `/sprzet` | Lista sprzętu (karty), dodawanie, przejście do szczegółów i edycji, usuwanie. |
+| `/sprzet/nowy` | Formularz dodawania sprzętu z walidacją. |
+| `/sprzet/{id}` | Szczegóły sprzętu o danym `id` (strona dynamiczna), edycja i usuwanie. |
+| `/sprzet/{id}/edytuj` | Formularz edycji sprzętu z walidacją. |
+| `/wypozyczenia` | Lista wypożyczeń, rejestracja nowego wypożyczenia, oznaczanie zwrotu i usuwanie. |
+
+Podczas ładowania danych wyświetlany jest wskaźnik ładowania, a przy błędach komunikat z przyciskiem ponowienia.

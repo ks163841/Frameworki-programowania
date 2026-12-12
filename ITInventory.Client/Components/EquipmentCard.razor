@@ -1,0 +1,17 @@
+<div class="card h-100">
+	<div class="card-body">
+		<h5 class="card-title mb-1">@Item.Name</h5>
+		<span class="badge text-bg-primary mb-2">@Item.Category</span>
+		<p class="card-text small text-muted mb-0">S/N: @Item.SerialNumber<br />Zakup: @Item.PurchaseDate?.ToString("dd.MM.yyyy")</p>
+	</div>
+	<div class="card-footer bg-white border-0 d-flex flex-wrap gap-2">
+		<a class="btn btn-sm btn-primary" href="sprzet/@Item.Id">Szczegóły</a>
+		<a class="btn btn-sm btn-outline-primary" href="sprzet/@Item.Id/edytuj">Edytuj</a>
+		<button class="btn btn-sm btn-outline-danger" @onclick="() => OnDelete.InvokeAsync(Item)">Usuń</button>
+	</div>
+</div>
+
+@code {
+	[Parameter, EditorRequired] public Equipment Item { get; set; } = new();
+	[Parameter] public EventCallback<Equipment> OnDelete { get; set; }
+}

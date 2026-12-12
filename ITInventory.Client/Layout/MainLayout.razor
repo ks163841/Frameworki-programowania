@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="">IT Inventory</a>
+        <button class="navbar-toggler" type="button" aria-label="Menu" @onclick="() => _open = !_open">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse @(_open ? "show" : "")" @onclick="() => _open = false">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><NavLink class="nav-link" href="" Match="NavLinkMatch.All">Start</NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="sprzet">Sprzęt</NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="wypozyczenia">Wypożyczenia</NavLink></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    @Body
+</main>
+
+@code {
+    private bool _open;
+}
