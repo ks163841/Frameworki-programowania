@@ -40,3 +40,8 @@ artifacts/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Konfiguracja lokalna i artefakty
+.env
+publish/
+TestResults/

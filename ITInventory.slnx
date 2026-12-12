@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="ITInventory.Tests/ITInventory.Tests.csproj" />
   <Project Path="ITInventory/ITInventory.csproj" />
   <Project Path="ITInventory.Client/ITInventory.Client.csproj" />
 </Solution>
